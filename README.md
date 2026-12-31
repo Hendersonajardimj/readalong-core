@@ -1,30 +1,28 @@
 # Readalong Core
 
-Two runnable pieces of Read Along: a small browser timing/text sample, and the actual Swift bundle contract used to take completed Mac narration to iPhone and iPad.
+Two pieces of Read Along, a reader that keeps text and narration together. One finds the word being spoken at any moment. The other is the Swift package that carries a finished narration from the Mac to iPhone and iPad.
 
-[Read Along story and web demonstration](https://hendeaux.dev/projects/read-along) · [Device journey and limits](docs/device-acceptance.md) · [Provenance](PROVENANCE.md)
+[Story and demo](https://hendeaux.dev/projects/read-along) · [From the Mac to the phone](docs/companion.md) · [Package format](companion/FORMAT.md)
 
 ## Run the browser example
 
-Use Node.js 22.18 or newer and Python 3. There are no npm dependencies or provider credentials.
+Use Node.js 22.18 or newer and Python 3. There is nothing to install.
 
 ```sh
 npm run demo
 npm test
 ```
 
-The demo uses two synthetic timed words. Tests cover start/end boundaries, gaps, text normalization and the independently generated portable fixtures.
+## Run the Swift package
 
-## Run the native contract
-
-Use Swift 6 on macOS 14 or newer. This is a shared library, not the full native app.
+Use Swift 6 on macOS 14 or newer.
 
 ```sh
 npm run fixtures
 READALONG_CONTRACT_FIXTURES="$PWD/.tmp/contract-fixtures" swift test --package-path companion/ReadAlongKit
 ```
 
-The tests create valid silent WAVs and verify hashes, forged IDs/durations, incomplete packages, unknown formats, unsafe paths, symlinks, exact UTF-16 text ranges and immutable duplicates. Generated Python/TypeScript packages also pass through the Swift loader and importer. [Format and failure handling](companion/FORMAT.md).
+The tests build small audio packages and then break them: wrong hashes, forged IDs and durations, missing files, unknown formats, unsafe paths, symlinks and text ranges that don’t line up. Packages written in Python and TypeScript go through the same Swift importer.
 
 ## Start reading here
 
@@ -37,16 +35,12 @@ The tests create valid silent WAVs and verify hashes, forged IDs/durations, inco
 | [ReadAlongBundleTests.swift](companion/ReadAlongKit/Tests/ReadAlongKitTests/ReadAlongBundleTests.swift) | Which corruption, Unicode and filesystem failures are rejected? |
 | [Fixture interoperability test](test/fixtures.test.ts) | Do independent publishers agree on the content identity and source ranges? |
 
-## Two contracts, different responsibilities
+## How the two pieces differ
 
 Browser lookup uses binary search over valid, ordered, nonoverlapping intervals. Starts are included, ends excluded, and gaps have no active word. Normalization returns an original-script index for each output UTF-16 code unit; that is not spoken-word alignment or a grapheme map.
 
-The native package owns a completed playback snapshot: exact text, playable audio, word timings and public metadata. It checks content and payload hashes, validates source ranges, and commits a copied package atomically. It allows overlapping native timing estimates under its documented rules. Timing fidelity remains explicitly estimated or measured; these synthetic fixtures do not measure speech.
+The Swift package holds a finished narration: exact text, playable audio, word timings and metadata. It checks content and payload hashes, validates source ranges, and commits a copied package atomically. It allows overlapping timing estimates, and each package says whether its timings were estimated or measured.
 
-## Scope and provenance
+## About
 
-The browser sample was extracted October 5, 2026. The Swift package and existing failure tests were extracted October 10 from private Read Along source commit `04b4edc788693c7e4ad91d536f50167075829fea`. See [provenance](PROVENANCE.md) for unchanged files and the small public adaptations.
-
-Read Along was built with coding-agent assistance. This subset exposes inspectable code and tests without claiming unaided authorship, the entire application, or broad user acceptance. The [dated acceptance summary](docs/device-acceptance.md) distinguishes a physical iPhone journey, simulator checks and remaining device work.
-
-No speech engine, client source, private reading material, credentials or original private Git history is included. MIT license; see [LICENSE](LICENSE).
+Both pieces come from the Read Along app, which I built with coding agents. [MIT license](LICENSE).

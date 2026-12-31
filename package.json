@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Public browser algorithms and native ReadAlongKit portable playback contract.",
+  "description": "Word timing lookup and the ReadAlongKit package format.",
   "engines": {
     "node": ">=22.18.0"
   },

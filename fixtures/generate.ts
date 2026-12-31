@@ -1,4 +1,4 @@
-// An independent synthetic publisher: this is not the full private web exporter.
+// Writes the same small v1 package from TypeScript, for the Swift import test.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -20,7 +20,7 @@ const words = [
 const timing = Buffer.from(JSON.stringify(words));
 const digest = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 const id = digest(Buffer.concat([text, audio]));
-const manifest = { schemaVersion: 'readalong.bundle.v1', id, title: 'Synthetic contract example', createdAt: '2026-10-10T00:00:00Z', audioFile: 'audio.wav', durationSeconds: 1, timingFidelity: 'estimated', textFile: 'text.txt', timingFile: 'timing.json', hashes: { text: digest(text), audio: digest(audio), timing: digest(timing) } };
+const manifest = { schemaVersion: 'readalong.bundle.v1', id, title: 'Hello café world', createdAt: '2026-10-10T00:00:00Z', audioFile: 'audio.wav', durationSeconds: 1, timingFidelity: 'estimated', textFile: 'text.txt', timingFile: 'timing.json', hashes: { text: digest(text), audio: digest(audio), timing: digest(timing) } };
 const directory = join(root, `${id}.readalong`);
 mkdirSync(directory, { recursive: true });
 for (const [name, bytes] of Object.entries({ 'text.txt': text, 'audio.wav': audio, 'timing.json': timing, 'manifest.json': Buffer.from(JSON.stringify(manifest)) })) writeFileSync(join(directory, name), bytes);

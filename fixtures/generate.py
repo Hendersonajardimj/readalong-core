@@ -1,4 +1,4 @@
-"""Write a synthetic v1 package without a speech provider or private library."""
+"""Write a small v1 package from Python, for the Swift import test."""
 from pathlib import Path
 import hashlib
 import json
@@ -18,7 +18,7 @@ digest = lambda data: hashlib.sha256(data).hexdigest()
 identity = digest(text + audio)
 package = root / (identity + ".readalong")
 package.mkdir(parents=True, exist_ok=True)
-manifest = dict(schemaVersion="readalong.bundle.v1", id=identity, title="Synthetic contract example", createdAt="2026-10-10T00:00:00Z", audioFile="audio.wav", durationSeconds=1, timingFidelity="estimated", textFile="text.txt", timingFile="timing.json", hashes=dict(text=digest(text), audio=digest(audio), timing=digest(timing)))
+manifest = dict(schemaVersion="readalong.bundle.v1", id=identity, title="Hello café world", createdAt="2026-10-10T00:00:00Z", audioFile="audio.wav", durationSeconds=1, timingFidelity="estimated", textFile="text.txt", timingFile="timing.json", hashes=dict(text=digest(text), audio=digest(audio), timing=digest(timing)))
 for name, data in [("text.txt", text), ("audio.wav", audio), ("timing.json", timing), ("manifest.json", json.dumps(manifest, ensure_ascii=False).encode("utf-8"))]:
     (package / name).write_bytes(data)
 print(package)

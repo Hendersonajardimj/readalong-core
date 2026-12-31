@@ -261,7 +261,7 @@ struct ReadAlongBundleTests {
         #expect(reused.manifest.hashes.timing != digest(alternate))
     }
 
-    @Test("Independent synthetic Python and TypeScript fixtures cross the Swift boundary",
+    @Test("Packages written in Python and TypeScript import into Swift",
           .enabled(if: ProcessInfo.processInfo.environment["READALONG_CONTRACT_FIXTURES"] != nil))
     func publisherContractFixtures() throws {
         let fixture = try Fixture()
